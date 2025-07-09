@@ -1,69 +1,74 @@
-import React, { useState, useEffect } from 'react';
-import socket from '../socket';
+import React, { useState } from 'react';
+import { FaPhone, FaVideo, FaEllipsisV } from 'react-icons/fa';
 import './ChatPage.css';
 
-type User = {
+type UserType = {
   id: string;
   name: string;
 };
 
 interface Props {
-  selectedUser: User;
-  currentUser: User;
+  user: UserType;
+  theme: 'light' | 'dark';
+  messages: { sender: string; text: string }[];
+  onSendMessage: (message: { sender: string; text: string }) => void;
 }
 
-const ChatWindow: React.FC<Props> = ({ selectedUser, currentUser }) => {
-  const [message, setMessage] = useState('');
-  const [chat, setChat] = useState<{ message: string; sender: string }[]>([]);
+const ChatWindow: React.FC<Props> = ({ user, theme, messages, onSendMessage }) => {
+  const [input, setInput] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    socket.on('receive_message', (data) => {
-      if (data.room === selectedUser.id || data.sender === selectedUser.name) {
-        setChat((prev) => [...prev, data]);
-      }
-    });
-
-    return () => {
-      socket.off('receive_message');
-    };
-  }, [selectedUser]);
-
-  const sendMessage = () => {
-    const msgData = {
-      sender: currentUser.name,
-      message,
-      room: selectedUser.id,
-    };
-    socket.emit('send_message', msgData);
-    setChat((prev) => [...prev, msgData]);
-    setMessage('');
+  const handleSend = () => {
+    if (input.trim() === '') return;
+    onSendMessage({ sender: 'You', text: input });
+    setInput('');
   };
 
   return (
-    <div className="chat-window">
+    <div className={`chat-window ${theme}`}>
       <div className="chat-header">
-        <h3>{selectedUser.name}</h3>
-        <span>⋮</span>
+        
+       
+        <div className="chat-header-left">
+          <div className="user-icon">{user.name.charAt(0).toUpperCase()}</div>
+          <span className="user-name">{user.name}</span>
+        </div>
+
+     
+        <div className="chat-header-right">
+          <FaPhone className="chat-icon" title="Call" />
+          <FaVideo className="chat-icon" title="Video Call" />
+          <div className="menu-container">
+            <FaEllipsisV className="chat-icon" onClick={() => setMenuOpen(!menuOpen)} />
+            {menuOpen && (
+              <div className="dropdown-menu">
+                <div className="dropdown-item">Edit</div>
+                <div className="dropdown-item">Delete</div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
+
       <div className="chat-body">
-        {chat.map((msg, index) => (
+        {messages.map((msg, idx) => (
           <div
-            key={index}
-            className={`chat-message ${msg.sender === currentUser.name ? 'sent' : 'received'}`}
+            key={idx}
+            className={`chat-message ${msg.sender === 'You' ? 'sent' : 'received'}`}
           >
             <div className="chat-sender">{msg.sender}</div>
-            <div className="chat-text">{msg.message}</div>
+            <div>{msg.text}</div>
           </div>
         ))}
       </div>
+
       <div className="chat-footer">
         <input
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-          placeholder="Type your message..."
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Type a message..."
         />
-        <button onClick={sendMessage}>Send</button>
+        <button onClick={handleSend}>Send</button>
       </div>
     </div>
   );

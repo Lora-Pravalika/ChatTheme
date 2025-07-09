@@ -1,5 +1,28 @@
+:root {
+  --bg: #fff;
+  --text: #000;
+  --sidebar-bg: #f8f8f8;
+  --hover: #e6e6e6;
+  --chat-bg: #f4f7f9;
+  --sent: #cce5ff;
+  --rec: #e2e3e5;
+}
+
+[data-theme='dark'] {
+  --bg: #1e1e1e;
+  --text: #f5f5f5;
+  --sidebar-bg: #2c2c2c;
+  --hover: #3a3a3a;
+  --chat-bg: #121212;
+  --sent: #3b82f6;
+  --rec: #2a2a2a;
+}
+
+body,
 .app-container {
-  display: flex;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
   height: 100vh;
-  font-family: sans-serif;
+  transition: background 0.3s, color 0.3s;
 }

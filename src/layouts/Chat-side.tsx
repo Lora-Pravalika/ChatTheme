@@ -1,4 +1,8 @@
 import React from 'react';
+import { FaSun, FaMoon } from 'react-icons/fa';
+
+import { useNavigate, useParams } from 'react-router-dom';
+
 import './Sidebar.css';
 
 type UserType = {
@@ -6,28 +10,49 @@ type UserType = {
   name: string;
 };
 
-interface Props {
+interface SidebarProps {
   users: UserType[];
-  selectedUser: UserType;
-  onSelectUser: (user: UserType) => void;
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
 }
 
-const Sidebar: React.FC<Props> = ({ users, selectedUser, onSelectUser }) => {
-  return (
-    <div className="sidebar">
-      <h2 className="sidebar-title">Chats</h2>
-      {users.map((user) => (
-        <div
-          key={user.id}
-          className={`sidebar-user ${selectedUser.id === user.id ? 'selected' : ''}`}
-          onClick={() => onSelectUser(user)}
-        >
-          <div className="user-icon">{user.name.charAt(0)}</div>
-          <span>{user.name}</span>
-        </div>
-      ))}
-    </div>
-  );
+const Sidebar: React.FC<SidebarProps> = ({ users, theme, toggleTheme }) => {
+  const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
+
+ return (
+  <div className="sidebar">
+<div className="sidebar-header">
+  <div className="sidebar-title">Chats</div>
+  <div className="theme-toggle">
+    <button
+      onClick={toggleTheme}
+      className="theme-icon-btn"
+      style={{ color: theme === 'light' ? '#333' : '#fff' }}
+    >
+      {theme === 'light' ? <FaMoon size={20} /> : <FaSun size={20} />}
+    </button>
+  </div>
+</div>
+
+    <ul className="user-list">
+      {users.map((user) => {
+        const isSelected = user.id === id;
+        return (
+          <li
+            key={user.id}
+            className={`sidebar-user ${isSelected ? 'selected' : ''}`}
+            onClick={() => navigate(`/user/${user.id}`)}
+          >
+            <div className="user-icon">{user.name.charAt(0).toUpperCase()}</div>
+            <div className="user-name">{user.name}</div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+);
+
 };
 
 export default Sidebar;
